@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>好友版 MBTI 性格測驗</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      touch-action: manipulation;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 26px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #1e1b4b;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+      }
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 18px;
+      user-select: none;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* 進度條 */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .question-title {
+      font-size: 1.2rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      font-weight: bold;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f1f5f9;
+      font-size: 1rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      user-select: none;
+    }
+
+    .option-btn:active {
+      transform: scale(0.98);
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
+    }
+
+    @media (hover: hover) {
+      .option-btn:hover {
+        background: rgba(250, 204, 21, 0.16);
+        border-color: #facc15;
+        transform: translateX(4px);
+      }
+    }
+
+    .option-label {
+      font-weight: bold;
+      color: #fde047;
+      flex-shrink: 0;
+      width: 22px;
+    }
+
+    /* 結果頁面 */
+    .result-winner {
+      text-align: center;
+      padding: 20px 14px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+
+    .result-winner .sub {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .result-winner .name {
+      font-size: 1.9rem;
+      font-weight: bold;
+      color: #fde047;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .result-winner .pct {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .rank-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rank-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+    }
+
+    .rank-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #818cf8, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* 手機小螢幕微調 */
+    @media (max-width: 400px) {
+      .card {
+        padding: 22px 16px;
+        border-radius: 20px;
+      }
+      h1 {
+        font-size: 1.45rem;
+      }
+      .question-title {
+        font-size: 1.12rem;
+      }
+      .option-btn {
+        font-size: 0.95rem;
+        padding: 13px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 首頁 -->
+  <div id="startScreen" class="card">
+    <div class="badge">手機優化預覽版 • 目前 7 / 25 題</div>
+    <h1>測測看你內心其實是哪個朋友？</h1>
+    <p class="desc">
+      憑直覺選出最像你的反應！每個選擇都會在後台悄悄計算相似度，測完就知道你跟誰的靈魂最合拍。
+    </p>
+    <button class="btn-primary" onclick="startQuiz()">開始測驗</button>
+  </div>
+
+  <!-- 題目頁 -->
+  <div id="quizScreen" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-text">
+        <span id="qCounter">第 1 題</span>
+        <span id="qPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="questionText" class="question-title"></div>
+    <div id="optionsContainer" class="options"></div>
+
+    <button id="prevBtn" class="btn-secondary hidden" onclick="prevQuestion()">← 上一題</button>
+  </div>
+
+  <!-- 結果頁 -->
+  <div id="resultScreen" class="card hidden">
+    <div class="badge" id="resultBadge">測驗結果</div>
+    <div class="result-winner">
+      <div class="sub" id="winnerSub">經過精密的後台計算，你其實是…</div>
+      <div id="winnerName" class="name"></div>
+      <div id="winnerPct" class="pct"></div>
+    </div>
+
+    <div id="rankSection">
+      <div class="desc" style="margin-bottom: 12px; font-weight: bold;">詳細相似度分布：</div>
+      <div id="rankList" class="rank-list"></div>
+    </div>
+
+    <button class="btn-primary" onclick="startQuiz()">再測一次</button>
+  </div>
+
+  <script>
+    // 題庫資料（目前已收錄第 1～7 題）
+    const questions = [
+      {
+        title: "參加一個大部分人都不認識的聚會時，你通常會？",
+        options: [
+          { key: "A", text: "我不會參加多人聚會", scores: { "張祐理": 4 } },
+          { key: "B", text: "跑路啦兄弟", scores: { "洪大鈞": 4 } },
+          { key: "C", text: "參加但只是在旁邊開啟三角洲", scores: { "郭振嘉": 4, "張松源": 4 } },
+          { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
+        ]
+      },
+      {
+        title: "在 LINE 群組裡大家聊得很熱絡，你的角色通常是？",
+        options: [
+          { key: "A", text: "我考學測所以退群，我要認真讀書", scores: { "張祐理": 4 } },
+          { key: "B", text: "話題發起人，不斷丟梗圖、開新話題、炒熱氣氛", scores: { "楊語姍": 4, "林富傑": 4 } },
+          { key: "C", text: "默默潛水看大家聊，偶爾回幾句", scores: { "張松源": 4 } },
+          { key: "D", text: "叭叭叭叭叭", scores: { "陳宥丞": 4 } }
+        ]
+      },
+      {
+        title: "週末如果完全沒有任何行程安排，你會覺得？",
+        options: [
+          { key: "A", text: "睡覺啦兄弟睡覺啦", scores: { "張松源": 4 } },
+          { key: "B", text: "打三角洲", scores: { "陳宥丞": 4, "郭振嘉": 4 } },
+          { key: "C", text: "我要讀書", scores: { "張祐理": 4 } },
+          { key: "D", text: "超無聊，一定會想辦法臨時約人出去", scores: { "林富傑": 4 } }
+        ]
+      },
+      {
+        title: "在路上看到一個「不算太熟的點頭之交」，你會？",
+        options: [
+          { key: "A", text: "路過時揮個手打個招呼", scores: { "張松源": 4, "張祐理": 4, "林富傑": 4, "楊語姍": 4 } },
+          { key: "B", text: "跪下來跟他求婚", scores: { "陳宥丞": 4 } },
+          { key: "C", text: "我不知道啊我甚至沒看到他", scores: { "郭振嘉": 4 } },
+          { key: "D", text: "把他丟進垃圾桶", scores: { "張祐理": 4, "洪大鈞": 4, "郭振嘉": 4, "張松源": 4, "陳宥丞": 4, "楊語姍": 4, "林富傑": 4 } }
+        ]
+      },
+      {
+        title: "跟朋友去旅行，發現原本最期待的名店居然「臨時公休」，你會？",
+        options: [
+          { key: "A", text: "秒開 Google Map，用評分跟距離篩選出最佳替代餐廳，立刻走", scores: { "張松源": 4, "林富傑": 4 } },
+          { key: "B", text: "稍微可惜一下，但馬上開始理性討論附近還有什麼選擇", scores: { "陳宥丞": 4, "洪大鈞": 4 } },
+          { key: "C", text: "反正跟著他們走就好", scores: { "郭振嘉": 4, "楊語姍": 4 } },
+          { key: "D", text: "覺得「怎麼這麼倒楣」，情緒超滿", scores: { "張祐理": 4 } }
+        ]
+      },
+      {
+        title: "去一間餐廳吃飯，你會先在意的點是？",
+        options: [
+          { key: "A", text: "好不好吃以及能不能吃飽", scores: { "張松源": 4, "林富傑": 4 } },
+          { key: "B", text: "看看價格", scores: { "陳宥丞": 4, "洪大鈞": 4, "郭振嘉": 4, "楊語姍": 4 } },
+          { key: "C", text: "根本不會在意到那些", scores: {} },
+          { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
+        ]
+      },
+      {
+        title: "假日通常會去哪？",
+        options: [
+          { key: "A", text: "沒事或沒人約基本上待在家", scores: { "張祐理": 4, "洪大鈞": 4, "郭振嘉": 4, "張松源": 4, "楊語姍": 4, "林富傑": 4 } },
+          { key: "B", text: "阿嬤家", instantResult: "陳宥丞", instantMessage: "觸發隱藏條件【阿嬤家】，直接確診！" }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    function startQuiz() {
+      currentIndex = 0;
+      userAnswers = [];
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      const total = questions.length;
+      const pct = Math.round((currentIndex / total) * 100);
+
+      document.getElementById("qCounter").textContent = `第 ${currentIndex + 1} / ${total} 題`;
+      document.getElementById("qPercent").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("questionText").textContent = q.title;
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-label">${opt.key}</span><span>${opt.text}</span>`;
+        btn.onclick = () => selectOption(idx);
+        container.appendChild(btn);
+      });
+
+      const prevBtn = document.getElementById("prevBtn");
+      if (currentIndex > 0) prevBtn.classList.remove("hidden");
+      else prevBtn.classList.add("hidden");
+    }
+
+    function selectOption(optIdx) {
+      const chosen = questions[currentIndex].options[optIdx];
+      userAnswers[currentIndex] = optIdx;
+
+      // 判斷是否觸發隱藏結局（直接確診）
+      if (chosen.instantResult) {
+        showInstantResult(chosen.instantResult, chosen.instantMessage);
+        return;
+      }
+
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function showInstantResult(winner, message) {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      document.getElementById("resultBadge").textContent = "隱藏結局觸發";
+      document.getElementById("winnerSub").textContent = message || "無庸置疑，你就是…";
+      document.getElementById("winnerName").textContent = winner;
+      document.getElementById("winnerPct").textContent = "確診率：100%";
+      document.getElementById("rankSection").classList.add("hidden");
+    }
+
+    function showResult() {
+      const scoreMap = {};
+
+      userAnswers.forEach((optIdx, qIdx) => {
+        const chosen = questions[qIdx].options[optIdx];
+        if (!chosen.scores) return;
+        for (const [person, val] of Object.entries(chosen.scores)) {
+          scoreMap[person] = (scoreMap[person] || 0) + val;
+        }
+      });
+
+      const sorted = Object.entries(scoreMap).sort((a, b) => b[1] - a[1]);
+      const topScore = sorted.length ? sorted[0][1] : 0;
+      const winners = sorted.filter(item => item[1] === topScore).map(item => item[0]);
+
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      document.getElementById("resultBadge").textContent = "測驗結果";
+      document.getElementById("winnerSub").textContent = "經過精密的後台計算，你其實是…";
+      document.getElementById("winnerName").textContent = winners.join(" & ");
+      document.getElementById("winnerPct").textContent = `相似度：${topScore}%`;
+      document.getElementById("rankSection").classList.remove("hidden");
+
+      const rankList = document.getElementById("rankList");
+      rankList.innerHTML = "";
+      sorted.forEach(([name, val]) => {
+        const item = document.createElement("div");
+        item.className = "rank-item";
+        item.innerHTML = `
+          <div class="rank-header">
+            <span>${name}</span>
+            <span>${val}%</span>
+          </div>
+          <div class="rank-bar-bg">
+            <div class="rank-bar-fill" style="width: ${Math.min(100, val)}%"></div>
+          </div>
+        `;
+        rankList.appendChild(item);
+      });
+    }
+  </script>
+</body>
+</html>
