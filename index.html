@@ -194,64 +194,31 @@
     /* 結果頁面 */
     .result-winner {
       text-align: center;
-      padding: 20px 14px;
+      padding: 28px 18px;
       background: rgba(250, 204, 21, 0.12);
       border: 1px solid rgba(250, 204, 21, 0.35);
       border-radius: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
 
     .result-winner .sub {
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       color: #e2e8f0;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
     }
 
     .result-winner .name {
-      font-size: 1.9rem;
+      font-size: 2.2rem;
       font-weight: bold;
       color: #fde047;
-      margin-bottom: 4px;
+      margin-bottom: 8px;
       word-break: break-word;
     }
 
     .result-winner .pct {
-      font-size: 0.95rem;
+      font-size: 1.05rem;
       color: #cbd5e1;
-    }
-
-    .rank-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .rank-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .rank-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.92rem;
-    }
-
-    .rank-bar-bg {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .rank-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #818cf8, #38bdf8);
-      border-radius: 999px;
-      transition: width 0.6s ease;
+      font-weight: bold;
     }
 
     .hidden {
@@ -281,7 +248,7 @@
 
   <!-- 首頁 -->
   <div id="startScreen" class="card">
-    <div class="badge">手機優化預覽版 • 目前 7 / 25 題</div>
+    <div class="badge">手機優化預覽版 • 目前 10 / 25 題</div>
     <h1>測測看你內心其實是哪個朋友？</h1>
     <p class="desc">
       憑直覺選出最像你的反應！每個選擇都會在後台悄悄計算相似度，測完就知道你跟誰的靈魂最合拍。
@@ -307,7 +274,7 @@
     <button id="prevBtn" class="btn-secondary hidden" onclick="prevQuestion()">← 上一題</button>
   </div>
 
-  <!-- 結果頁 -->
+  <!-- 結果頁（僅顯示最高 % 數） -->
   <div id="resultScreen" class="card hidden">
     <div class="badge" id="resultBadge">測驗結果</div>
     <div class="result-winner">
@@ -316,16 +283,11 @@
       <div id="winnerPct" class="pct"></div>
     </div>
 
-    <div id="rankSection">
-      <div class="desc" style="margin-bottom: 12px; font-weight: bold;">詳細相似度分布：</div>
-      <div id="rankList" class="rank-list"></div>
-    </div>
-
     <button class="btn-primary" onclick="startQuiz()">再測一次</button>
   </div>
 
   <script>
-    // 題庫資料（目前已收錄第 1～7 題）
+    // 題庫資料（目前已收錄第 1～10 題）
     const questions = [
       {
         title: "參加一個大部分人都不認識的聚會時，你通常會？",
@@ -360,7 +322,7 @@
           { key: "A", text: "路過時揮個手打個招呼", scores: { "張松源": 4, "張祐理": 4, "林富傑": 4, "楊語姍": 4 } },
           { key: "B", text: "跪下來跟他求婚", scores: { "陳宥丞": 4 } },
           { key: "C", text: "我不知道啊我甚至沒看到他", scores: { "郭振嘉": 4 } },
-          { key: "D", text: "把他丟進垃圾桶", scores: { "張祐理": 4, "洪大鈞": 4, "郭振嘉": 4, "張松源": 4, "陳宥丞": 4, "楊語姍": 4, "林富傑": 4 } }
+          { key: "D", text: "把他丟進垃圾桶", scores: { "張祐理": 4, "洪大鈞": 4, "郭振嘉": 4, "張松源": 4, "陳宥丞": 4, "楊語姍": 4, "林富傑": 4, "林宏霖": 4 } }
         ]
       },
       {
@@ -368,8 +330,8 @@
         options: [
           { key: "A", text: "秒開 Google Map，用評分跟距離篩選出最佳替代餐廳，立刻走", scores: { "張松源": 4, "林富傑": 4 } },
           { key: "B", text: "稍微可惜一下，但馬上開始理性討論附近還有什麼選擇", scores: { "陳宥丞": 4, "洪大鈞": 4 } },
-          { key: "C", text: "反正跟著他們走就好", scores: { "郭振嘉": 4, "楊語姍": 4 } },
-          { key: "D", text: "覺得「怎麼這麼倒楣」，情緒超滿", scores: { "張祐理": 4 } }
+          { key: "C", text: "反正跟著他們走就好", scores: { "郭振嘉": 4, "楊語姍": 4, "林宏霖": 4 } },
+          { key: "D", text: "覺得「怎麼這麼倒楣」", scores: { "張祐理": 4 } }
         ]
       },
       {
@@ -377,15 +339,38 @@
         options: [
           { key: "A", text: "好不好吃以及能不能吃飽", scores: { "張松源": 4, "林富傑": 4 } },
           { key: "B", text: "看看價格", scores: { "陳宥丞": 4, "洪大鈞": 4, "郭振嘉": 4, "楊語姍": 4 } },
-          { key: "C", text: "根本不會在意到那些", scores: {} },
+          { key: "C", text: "根本不會在意到那些", scores: { "林宏霖": 4 } },
           { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
         ]
       },
       {
         title: "假日通常會去哪？",
         options: [
-          { key: "A", text: "沒事或沒人約基本上待在家", scores: { "張祐理": 4, "洪大鈞": 4, "郭振嘉": 4, "張松源": 4, "楊語姍": 4, "林富傑": 4 } },
+          { key: "A", text: "沒事或沒人約基本上待在家", scores: { "張祐理": 4, "洪大鈞": 4, "郭振嘉": 4, "張松源": 4, "楊語姍": 4, "林富傑": 4, "林宏霖": 4 } },
           { key: "B", text: "阿嬤家", instantResult: "陳宥丞", instantMessage: "觸發隱藏條件【阿嬤家】，直接確診！" }
+        ]
+      },
+      {
+        title: "被朋友揪看電影，沒趕上公車時你會怎麼做？",
+        options: [
+          { key: "A", text: "雖然會遲到，但還是先找別的到達方法", scores: { "張祐理": 4, "洪大鈞": 4, "張松源": 4, "陳宥丞": 4, "楊語姍": 4, "林富傑": 4, "林宏霖": 4 } },
+          { key: "B", text: "不去了", scores: { "郭振嘉": 60 } }
+        ]
+      },
+      {
+        title: "跟朋友打遊戲，結果一直連敗",
+        options: [
+          { key: "A", text: "不管了兄弟，但我從來都唔會輸（開始猛攻，神聖的遊龍步加上神秘抖槍）", scores: { "洪大鈞": 4, "郭振嘉": 4, "張松源": 4, "陳宥丞": 4, "林富傑": 4, "林宏霖": 4 } },
+          { key: "B", text: "要不我們去機密吧", scores: { "張祐理": 4 } }
+        ]
+      },
+      {
+        title: "你通常在三角洲充當哪種類型的隊友？",
+        options: [
+          { key: "A", text: "沒有人當1號位，那就我來吧（吞食一些針劑、抖上一些槍械、跳拉一些空氣）", scores: { "張松源": 4, "林富傑": 4, "郭振嘉": 4, "林宏霖": 4 } },
+          { key: "B", text: "不是最強，但有時實力會飆升到隊伍中最強之人，非常吃手感狀態", scores: { "張祐理": 4, "洪大鈞": 4, "郭振嘉": 4, "張松源": 4, "陳宥丞": 4, "林富傑": 4, "林宏霖": 4 } },
+          { key: "C", text: "3號位，為隊友提供協助，讓隊友打得更輕鬆", scores: { "洪大鈞": 4, "郭振嘉": 4, "陳宥丞": 4, "張祐理": 4 } },
+          { key: "D", text: "最會架槍之人，只要我架槍，就沒有隊友能活著回來", scores: { "郭振嘉": 20 } }
         ]
       }
     ];
@@ -465,7 +450,6 @@
       document.getElementById("winnerSub").textContent = message || "無庸置疑，你就是…";
       document.getElementById("winnerName").textContent = winner;
       document.getElementById("winnerPct").textContent = "確診率：100%";
-      document.getElementById("rankSection").classList.add("hidden");
     }
 
     function showResult() {
@@ -489,25 +473,7 @@
       document.getElementById("resultBadge").textContent = "測驗結果";
       document.getElementById("winnerSub").textContent = "經過精密的後台計算，你其實是…";
       document.getElementById("winnerName").textContent = winners.join(" & ");
-      document.getElementById("winnerPct").textContent = `相似度：${topScore}%`;
-      document.getElementById("rankSection").classList.remove("hidden");
-
-      const rankList = document.getElementById("rankList");
-      rankList.innerHTML = "";
-      sorted.forEach(([name, val]) => {
-        const item = document.createElement("div");
-        item.className = "rank-item";
-        item.innerHTML = `
-          <div class="rank-header">
-            <span>${name}</span>
-            <span>${val}%</span>
-          </div>
-          <div class="rank-bar-bg">
-            <div class="rank-bar-fill" style="width: ${Math.min(100, val)}%"></div>
-          </div>
-        `;
-        rankList.appendChild(item);
-      });
+      document.getElementById("winnerPct").textContent = `最高相似度：${topScore}%`;
     }
   </script>
 </body>
