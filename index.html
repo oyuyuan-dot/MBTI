@@ -80,6 +80,11 @@
       cursor: pointer;
       transition: transform 0.12s ease, box-shadow 0.15s ease;
       user-select: none;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:last-child {
+      margin-bottom: 0;
     }
 
     .btn-primary:active {
@@ -346,6 +351,7 @@
       <div id="winnerPct" class="pct"></div>
     </div>
 
+    <button id="confirmBtn" class="btn-primary hidden" onclick="confirmEnding()">確定</button>
     <button id="returnBtn" class="btn-secondary hidden" onclick="returnToQuestion()">← 返回上一題重選</button>
     <button class="btn-primary" onclick="startQuiz()">再測一次</button>
   </div>
@@ -439,7 +445,7 @@
         title: "假日通常會去哪？",
         options: [
           { key: "A", text: "沒事或沒人約基本上待在家", scores: allExcept(["陳宥丞"], 4) },
-          { key: "B", text: "阿嬤家", ending: { title: "陳宥丞", msg: "觸發隱藏條件【阿嬤家】，直接確診！", pct: "確診率：100%", canReturn: false } }
+          { key: "B", text: "阿嬤家", ending: { title: "陳宥丞", msg: "觸發隱藏條件【阿嬤家】，直接確診！", pct: "確診率：100%", canReturn: true } }
         ]
       },
       // Q8
@@ -514,7 +520,7 @@
           { key: "B", text: "公車", scores: { "郭振嘉": 4, "林富傑": 4, "林宏霖": 4 } },
           { key: "C", text: "陳宥丞", scores: { "陳宥丞": 4, "洪大鈞": 4 } },
           { key: "D", text: "捷運加公車", scores: { "張祐理": 4, "張松源": 4 } },
-          { key: "E", text: "其實我住宿舍", ending: { title: "孫子晴", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: false } }
+          { key: "E", text: "其實我住宿舍", ending: { title: "孫子晴", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: true } }
         ]
       },
       // Q16
@@ -584,7 +590,7 @@
           { key: "D", text: "排球", scores: { "張松源": 4, "林富傑": 4, "楊語姍": 4 } },
           { key: "E", text: "都不擅長", scores: { "郭振嘉": 4 } },
           { key: "F", text: "我都會", ending: { title: "豪中之豪", msg: "太強了吧豪中之豪！", pct: "", canReturn: true } },
-          { key: "G", text: "網球", ending: { title: "林柏郡", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: false } }
+          { key: "G", text: "網球", ending: { title: "林柏郡", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: true } }
         ]
       },
       // Q23
@@ -593,7 +599,17 @@
         options: [
           { key: "A", text: "實用型，可以用很久的", scores: {} },
           { key: "B", text: "娃娃", scores: {} },
-          { key: "C", text: "斐濟杯", ending: { title: "斐濟杯是大鈞哦", msg: "你確定要收到這個嗎？", pct: "", canReturn: true } },
+          {
+            key: "C",
+            text: "斐濟杯",
+            ending: {
+              title: "斐濟杯是大鈞哦",
+              msg: "你確定要收到這個嗎？",
+              pct: "",
+              canReturn: true,
+              confirmScores: allExcept([], 4)
+            }
+          },
           { key: "D", text: "石頭", ending: { title: "石名傑", msg: "你觸發了隱藏角色！", pct: "", canReturn: true } }
         ]
       },
@@ -629,6 +645,7 @@
     let currentIndex = 0;
     let lastQuestionIndex = 0;
     let userAnswers = [];
+    let currentEnding = null;
 
     // 特殊互動狀態
     let q21DriftCount = 0;
@@ -645,6 +662,7 @@
       clearQ21Drift();
       currentIndex = 0;
       userAnswers = [];
+      currentEnding = null;
       q24EClickedOnce = false;
       startScreen.classList.add("hidden");
       resultScreen.classList.add("hidden");
@@ -737,7 +755,7 @@
       if (opt.special === "q24_video") {
         if (!q24EClickedOnce) {
           q24EClickedOnce = true;
-          window.open("https://youtu.be/ATblV50Odx8?si=4kia2wzaobJ0iylx", "_blank");
+          window.open("https://youtu.be/AtB1IYu78YI?si=gk3UxbzbV-xxXwkk", "_blank");
           return;
         } else {
           userAnswers[currentIndex] = { "郭振嘉": 4 };
@@ -787,6 +805,7 @@
 
     function showEnding(ending) {
       clearQ21Drift();
+      currentEnding = ending;
       quizScreen.classList.add("hidden");
       resultScreen.classList.remove("hidden");
 
@@ -795,12 +814,28 @@
       document.getElementById("winnerName").textContent = ending.title;
       document.getElementById("winnerPct").textContent = ending.pct || "";
 
+      const confirmBtn = document.getElementById("confirmBtn");
+      if (ending.confirmScores) confirmBtn.classList.remove("hidden");
+      else confirmBtn.classList.add("hidden");
+
       const returnBtn = document.getElementById("returnBtn");
       if (ending.canReturn) returnBtn.classList.remove("hidden");
       else returnBtn.classList.add("hidden");
     }
 
+    function confirmEnding() {
+      if (currentEnding && currentEnding.confirmScores) {
+        userAnswers[lastQuestionIndex] = currentEnding.confirmScores;
+        currentEnding = null;
+        resultScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        currentIndex = lastQuestionIndex;
+        goNext();
+      }
+    }
+
     function returnToQuestion() {
+      currentEnding = null;
       currentIndex = lastQuestionIndex;
       resultScreen.classList.add("hidden");
       quizScreen.classList.remove("hidden");
@@ -850,6 +885,7 @@
       document.getElementById("winnerSub").textContent = "經過精密的後台計算，你其實是…";
       document.getElementById("winnerName").textContent = winners.join(" & ");
       document.getElementById("winnerPct").textContent = `最高相似度：${topScore}%`;
+      document.getElementById("confirmBtn").classList.add("hidden");
       document.getElementById("returnBtn").classList.add("hidden");
     }
   </script>
