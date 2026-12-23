@@ -1,84 +1,164 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>畢業前專屬人格測驗</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>好友版 MBTI 性格測驗</title>
   <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #4a6cf7;
-      --primary-hover: #3554d1;
-      --text: #222222;
-      --muted: #666666;
-      --border: #e2e8f0;
-      --danger: #e53e3e;
-    }
-
     * {
       box-sizing: border-box;
-      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      margin: 0;
-      padding: 20px;
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      touch-action: manipulation;
       overflow-x: hidden;
     }
 
-    .container {
+    .card {
       width: 100%;
-      max-width: 600px;
-      background: var(--card);
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-      padding: 28px 24px;
-      position: relative;
+      max-width: 540px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 26px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 0.3s ease;
     }
 
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #1e1b4b;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+      }
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 10px;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-prev {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 18px;
+      user-select: none;
+    }
+
+    /* 進度條 */
     .progress-wrap {
       margin-bottom: 18px;
     }
 
     .progress-text {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
     }
 
     .progress-bar {
       width: 100%;
       height: 8px;
-      background: #e2e8f0;
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 999px;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
-      background: var(--primary);
       width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
+      border-radius: 999px;
       transition: width 0.3s ease;
     }
 
-    h1, h2 {
-      margin-top: 0;
-      line-height: 1.4;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 15px;
-      margin-bottom: 24px;
+    .question-title {
+      font-size: 1.2rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      font-weight: bold;
     }
 
     .options {
@@ -86,52 +166,46 @@
       flex-direction: column;
       gap: 12px;
       position: relative;
-      min-height: 120px;
     }
 
-    .btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .option-btn {
       width: 100%;
-      padding: 14px 16px;
-      font-size: 16px;
+      min-height: 54px;
       text-align: left;
-      background: #f8fafc;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f1f5f9;
+      font-size: 1rem;
+      line-height: 1.45;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      user-select: none;
     }
 
-    .btn:hover {
-      background: #edf2ff;
-      border-color: var(--primary);
+    .option-btn:active {
+      transform: scale(0.98);
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-      justify-content: center;
-      text-align: center;
+    @media (hover: hover) {
+      .option-btn:hover {
+        background: rgba(250, 204, 21, 0.16);
+        border-color: #facc15;
+        transform: translateX(4px);
+      }
+    }
+
+    .option-label {
       font-weight: bold;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-      border-color: #cbd5e1;
-      justify-content: center;
-      text-align: center;
-      font-weight: bold;
-      margin-top: 16px;
+      color: #fde047;
+      flex-shrink: 0;
+      width: 22px;
     }
 
     .inline-img {
@@ -139,55 +213,57 @@
       width: auto;
       border-radius: 6px;
       vertical-align: middle;
-      border: 1px solid #ddd;
+      margin-left: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
     }
 
-    /* 第 21 題飄移按鈕 */
+    /* 第 21 題瞬移＋飄移按鈕 */
     .moving-btn {
       z-index: 9999;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-      background: #fff5f5;
-      border-color: #fc8181;
       width: auto !important;
       white-space: nowrap;
+      background: rgba(220, 38, 38, 0.92) !important;
+      border-color: #fca5a5 !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transform: none !important;
     }
 
-    .result-box {
+    /* 結果頁面 */
+    .result-winner {
       text-align: center;
-      padding: 16px 0;
+      padding: 28px 18px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 18px;
+      margin-bottom: 24px;
     }
 
-    .result-name {
-      font-size: 32px;
+    .result-winner .sub {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .result-winner .name {
+      font-size: 2.2rem;
       font-weight: bold;
-      color: var(--primary);
-      margin: 12px 0;
+      color: #fde047;
+      margin-bottom: 8px;
+      word-break: break-word;
     }
 
-    .score-list {
-      text-align: left;
-      margin-top: 20px;
-      border-top: 1px solid var(--border);
-      padding-top: 16px;
-      font-size: 14px;
-      color: var(--muted);
+    .result-winner .pct {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      font-weight: bold;
     }
 
-    .score-item {
-      display: flex;
-      justify-content: space-between;
-      padding: 4px 0;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* 彈出式對話框 (第 25 題專用) */
+    /* 第 25 題彈出式對話框 */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -196,106 +272,98 @@
     }
 
     .modal-box {
-      background: #ffffff;
-      padding: 24px;
-      border-radius: 16px;
+      background: #1e1b4b;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 28px 22px;
+      border-radius: 20px;
       max-width: 420px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-      animation: popIn 0.2s ease-out;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.25s ease-out;
     }
 
     .modal-text {
-      font-size: 17px;
-      line-height: 1.6;
-      margin-bottom: 20px;
-      color: #222;
+      font-size: 1.12rem;
+      line-height: 1.65;
+      margin-bottom: 24px;
+      color: #f8fafc;
     }
 
     @keyframes popIn {
       from { transform: scale(0.9); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 400px) {
+      .card { padding: 22px 16px; border-radius: 20px; }
+      h1 { font-size: 1.45rem; }
+      .question-title { font-size: 1.12rem; }
+      .option-btn { font-size: 0.95rem; padding: 13px 14px; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <!-- 首頁 -->
-    <div id="start-screen">
-      <h1>🎓 畢業前專屬人格測驗</h1>
-      <p class="subtitle">總共 25 題，來測測看你最像我們這群人裡的哪一位（還有一些神秘隱藏結局等你踩）。</p>
-      <button class="btn btn-primary" onclick="startQuiz()">開始測驗</button>
-    </div>
+  <!-- 首頁 -->
+  <div id="startScreen" class="card">
+    <div class="badge">完整版 • 共 25 題</div>
+    <h1>測測看你內心其實是哪個朋友？</h1>
+    <p class="desc">
+      憑直覺選出最像你的反應！每個選擇都會在後台悄悄計算相似度，測完就知道你跟誰的靈魂最合拍（還有幾個神秘隱藏結局等你踩）。
+    </p>
+    <button class="btn-primary" onclick="startQuiz()">開始測驗</button>
+  </div>
 
-    <!-- 測驗區 -->
-    <div id="quiz-screen" class="hidden">
-      <div class="progress-wrap">
-        <div class="progress-text">
-          <span id="q-number">第 1 / 25 題</span>
-          <span id="q-percent">4%</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
+  <!-- 題目頁 -->
+  <div id="quizScreen" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-text">
+        <span id="qCounter">第 1 / 25 題</span>
+        <span id="qPercent">0%</span>
       </div>
-      <h2 id="q-title">題目載入中...</h2>
-      <div class="options" id="options-container"></div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
     </div>
 
-    <!-- 隱藏結局區 -->
-    <div id="ending-screen" class="hidden result-box">
-      <div style="font-size: 15px; color: #666;">觸發隱藏結局</div>
-      <div class="result-name" id="ending-title"></div>
-      <p id="ending-desc" class="subtitle"></p>
-      <button id="ending-back-btn" class="btn btn-secondary hidden" onclick="returnToQuestion()">返回上一題重選</button>
-      <button class="btn btn-primary" style="margin-top: 10px;" onclick="restartQuiz()">重新開始測驗</button>
+    <div id="questionText" class="question-title"></div>
+    <div id="optionsContainer" class="options"></div>
+
+    <button id="prevBtn" class="btn-prev hidden" onclick="prevQuestion()">← 上一題</button>
+  </div>
+
+  <!-- 結果頁（含隱藏結局與最終最高分） -->
+  <div id="resultScreen" class="card hidden">
+    <div class="badge" id="resultBadge">測驗結果</div>
+    <div class="result-winner">
+      <div class="sub" id="winnerSub">經過精密的後台計算，你其實是…</div>
+      <div id="winnerName" class="name"></div>
+      <div id="winnerPct" class="pct"></div>
     </div>
 
-    <!-- 最終結果區 -->
-    <div id="final-screen" class="hidden result-box">
-      <div style="font-size: 15px; color: #666;">測驗結果出爐！你最像的是……</div>
-      <div class="result-name" id="final-name"></div>
-      <div class="score-list" id="score-breakdown"></div>
-      <button class="btn btn-primary" style="margin-top: 20px;" onclick="restartQuiz()">再玩一次</button>
-    </div>
+    <button id="returnBtn" class="btn-secondary hidden" onclick="returnToQuestion()">← 返回上一題重選</button>
+    <button class="btn-primary" onclick="startQuiz()">再測一次</button>
   </div>
 
   <!-- 第 25 題彈出式對話框 -->
-  <div id="modal-overlay" class="modal-overlay hidden">
+  <div id="modalOverlay" class="modal-overlay hidden">
     <div class="modal-box">
-      <div class="modal-text" id="modal-text"></div>
-      <button class="btn btn-primary" id="modal-btn" onclick="nextModal()">下一步</button>
+      <div class="modal-text" id="modalText"></div>
+      <button class="btn-primary" id="modalBtn" onclick="nextModal()">繼續</button>
     </div>
   </div>
 
   <script>
-    // 8 位固定角色
     const CORE_CHARACTERS = [
       "張祐理", "洪大鈞", "郭振嘉", "張松源",
       "陳宥丞", "楊語姍", "林富傑", "林宏霖"
     ];
 
-    let scores = {};
-    let currentIndex = 0;
-    let lastQuestionIndex = 0;
-
-    // 特殊題目狀態
-    let q21DriftCount = 0;
-    let q21DriftTimer = null;
-    let q21BtnEl = null;
-    let q24EClickedOnce = false;
-    let modalStep = 0;
-
-    const q25Messages = [
-      "開心就好，畢竟這是我們畢業前，我們可以像現在這樣聚在一起的機會了",
-      "雖然以後還有機會約出來，但到時候，我們各奔東西，大家都會去到不同地方",
-      "有你們這群朋友，我挺開心的",
-      "以後一定要再團聚好多次"
-    ];
-
-    // 幫所有人（8位固定角色）加分的工具
     function allExcept(excluded = [], amount = 4) {
       const obj = {};
       CORE_CHARACTERS.forEach(name => {
@@ -304,178 +372,284 @@
       return obj;
     }
 
-    // 25 題題庫
+    // 完整 25 題題庫
     const questions = [
-      // === 第 1～14 題（請將你原本的題目文字與配分貼進這裡）===
-      { title: "第 1 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 2 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 3 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 4 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 5 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 6 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
+      // Q1
       {
-        title: "第 7 題（請填入題目）",
+        title: "參加一個大部分人都不認識的聚會時，你通常會？",
         options: [
-          { text: "A 選項", add: allExcept([], 4) },
-          { text: "B 選項（直接導入陳宥丞，無返回鍵）", ending: { title: "陳宥丞", desc: "恭喜直接觸發陳宥丞結局！", canReturn: false } }
+          { key: "A", text: "我不會參加多人聚會", scores: { "張祐理": 4, "林宏霖": 4 } },
+          { key: "B", text: "跑路啦兄弟", scores: { "洪大鈞": 4 } },
+          { key: "C", text: "參加但只是在旁邊開啟三角洲", scores: { "郭振嘉": 4, "張松源": 4, "林富傑": 4 } },
+          { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
         ]
       },
-      { title: "第 8 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 9 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 10 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 11 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 12 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
-      { title: "第 13 題（請填入題目）", options: [ { text: "A 選項", add: allExcept([], 4) }, { text: "B 選項", add: {} } ] },
+      // Q2
       {
-        title: "第 14 題（請填入題目）",
+        title: "在 LINE 群組裡大家聊得很熱絡，你的角色通常是？",
         options: [
-          { text: "A 選項", add: allExcept([], 4) },
-          { text: "B 選項（屁啦幹，有返回鍵）", ending: { title: "屁啦幹", desc: "少來，回去重選！", canReturn: true } }
+          { key: "A", text: "我考學測所以退群，我要認真讀書", scores: { "張祐理": 4 } },
+          { key: "B", text: "話題發起人，不斷丟梗圖、開新話題、炒熱氣氛", scores: { "楊語姍": 4, "林富傑": 4 } },
+          { key: "C", text: "默默潛水看大家聊，偶爾回幾句", scores: { "張松源": 4, "洪大鈞": 4, "林宏霖": 4 } },
+          { key: "D", text: "叭叭叭叭叭", scores: { "陳宥丞": 4 } }
         ]
       },
-
-      // === 第 15 題 ===
+      // Q3
+      {
+        title: "週末如果完全沒有任何行程安排，你會覺得？",
+        options: [
+          { key: "A", text: "睡覺啦兄弟睡覺啦", scores: { "張松源": 4 } },
+          { key: "B", text: "打三角洲", scores: { "陳宥丞": 4, "郭振嘉": 4 } },
+          { key: "C", text: "我要讀書", scores: { "張祐理": 4 } },
+          { key: "D", text: "超無聊，一定會想辦法臨時約人出去", scores: { "林富傑": 4 } }
+        ]
+      },
+      // Q4
+      {
+        title: "在路上看到一個「不算太熟的點頭之交」，你會？",
+        options: [
+          { key: "A", text: "路過時揮個手打個招呼", scores: { "張松源": 4, "張祐理": 4, "林富傑": 4, "楊語姍": 4 } },
+          { key: "B", text: "跪下來跟他求婚", scores: { "陳宥丞": 4 } },
+          { key: "C", text: "我不知道啊我甚至沒看到他", scores: { "郭振嘉": 4 } },
+          { key: "D", text: "把他丟進垃圾桶", scores: allExcept([], 4) }
+        ]
+      },
+      // Q5
+      {
+        title: "跟朋友去旅行，發現原本最期待的名店居然「臨時公休」，你會？",
+        options: [
+          { key: "A", text: "秒開 Google Map，用評分跟距離篩選出最佳替代餐廳，立刻走", scores: { "張松源": 4, "林富傑": 4 } },
+          { key: "B", text: "稍微可惜一下，但馬上開始理性討論附近還有什麼選擇", scores: { "陳宥丞": 4, "洪大鈞": 4 } },
+          { key: "C", text: "反正跟著他們走就好", scores: { "郭振嘉": 4, "楊語姍": 4, "林宏霖": 4 } },
+          { key: "D", text: "覺得「怎麼這麼倒楣」", scores: { "張祐理": 4 } }
+        ]
+      },
+      // Q6
+      {
+        title: "去一間餐廳吃飯，你會先在意的點是？",
+        options: [
+          { key: "A", text: "好不好吃以及能不能吃飽", scores: { "張松源": 4, "林富傑": 4 } },
+          { key: "B", text: "看看價格", scores: { "陳宥丞": 4, "洪大鈞": 4, "郭振嘉": 4, "楊語姍": 4, "張祐理": 4 } },
+          { key: "C", text: "根本不會在意到那些", scores: { "林宏霖": 4 } },
+          { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
+        ]
+      },
+      // Q7
+      {
+        title: "假日通常會去哪？",
+        options: [
+          { key: "A", text: "沒事或沒人約基本上待在家", scores: allExcept(["陳宥丞"], 4) },
+          { key: "B", text: "阿嬤家", ending: { title: "陳宥丞", msg: "觸發隱藏條件【阿嬤家】，直接確診！", pct: "確診率：100%", canReturn: false } }
+        ]
+      },
+      // Q8
+      {
+        title: "被朋友揪看電影，沒趕上公車時你會怎麼做？",
+        options: [
+          { key: "A", text: "雖然會遲到，但還是先找別的到達方法", scores: allExcept(["郭振嘉"], 4) },
+          { key: "B", text: "不去了", scores: { "郭振嘉": 60 } }
+        ]
+      },
+      // Q9
+      {
+        title: "跟朋友打遊戲，結果一直連敗",
+        options: [
+          { key: "A", text: "不管了兄弟，但我從來都唔會輸（開始猛攻，神聖的遊龍步加上神秘抖槍）", scores: allExcept(["張祐理", "楊語姍"], 4) },
+          { key: "B", text: "要不我們去機密吧", scores: { "張祐理": 4 } }
+        ]
+      },
+      // Q10
+      {
+        title: "你通常在三角洲充當哪種類型的隊友？",
+        options: [
+          { key: "A", text: "沒有人當1號位，那就我來吧（吞食一些針劑、抖上一些槍械、跳拉一些空氣）", scores: { "張松源": 4, "林富傑": 4, "郭振嘉": 4, "林宏霖": 4 } },
+          { key: "B", text: "不是最強，但有時實力會飆升到隊伍中最強之人，非常吃手感狀態", scores: allExcept(["楊語姍"], 4) },
+          { key: "C", text: "3號位，為隊友提供協助，讓隊友打得更輕鬆", scores: { "洪大鈞": 4, "郭振嘉": 4, "陳宥丞": 4, "張祐理": 4 } },
+          { key: "D", text: "最會架槍之人，只要我架槍，就沒有隊友能活著回來", scores: { "郭振嘉": 20 } }
+        ]
+      },
+      // Q11
+      {
+        title: "跟朋友講電話，你通常都？",
+        options: [
+          { key: "A", text: "能不講話就不講", scores: { "洪大鈞": 4, "張松源": 4 } },
+          { key: "B", text: "唱上一些歌曲", scores: { "張祐理": 4 } },
+          { key: "C", text: "有一堆話想聊", scores: { "林富傑": 4, "楊語姍": 4, "林宏霖": 4 } },
+          { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
+        ]
+      },
+      // Q12
+      {
+        title: "當你讀到一半發現一本書其實不合自己胃口",
+        options: [
+          { key: "A", text: "強迫自己赤石，看都看了", scores: { "張松源": 4, "張祐理": 4 } },
+          { key: "B", text: "我不信爛到底", scores: { "楊語姍": 4 } },
+          { key: "C", text: "我根本懶得看，看到一半就不看了", scores: { "郭振嘉": 4, "林富傑": 4 } },
+          { key: "D", text: "很少會看書", scores: { "洪大鈞": 4, "林宏霖": 4, "陳宥丞": 4 } }
+        ]
+      },
+      // Q13
+      {
+        title: "在團隊中，你通常是？",
+        options: [
+          { key: "A", text: "點子王", scores: { "張松源": 4, "林富傑": 4, "楊語姍": 4 } },
+          { key: "B", text: "行動哥", scores: { "林富傑": 4, "張松源": 4 } },
+          { key: "C", text: "隨便哥", scores: { "張祐理": 4, "陳宥丞": 4, "郭振嘉": 4, "洪大鈞": 4, "林宏霖": 4 } },
+          { key: "D", text: "不行欸我要去阿嬤家", scores: { "陳宥丞": 4 } }
+        ]
+      },
+      // Q14
+      {
+        title: "上課到一半突然超想睡覺，你會？（課是數學、英文這種）",
+        options: [
+          { key: "A", text: "速睡", scores: allExcept([], 4) },
+          { key: "B", text: "不睡", ending: { title: "屁啦幹", msg: "少來，回去重選！", pct: "", canReturn: true } }
+        ]
+      },
+      // Q15
       {
         title: "你的通勤方式是？（到學校的方式）",
         options: [
-          { text: "A 捷運", add: { "林宏霖": 4, "楊語姍": 4 } },
-          { text: "B 公車", add: { "郭振嘉": 4, "林富傑": 4, "林宏霖": 4 } },
-          { text: "C 陳宥丞", add: { "陳宥丞": 4, "洪大鈞": 4 } },
-          { text: "D 捷運加公車", add: { "張祐理": 4, "張松源": 4 } },
-          { text: "E 其實我住宿舍", ending: { title: "孫子晴", desc: "你觸發了隱藏角色：孫子晴！", canReturn: false } }
+          { key: "A", text: "捷運", scores: { "林宏霖": 4, "楊語姍": 4 } },
+          { key: "B", text: "公車", scores: { "郭振嘉": 4, "林富傑": 4, "林宏霖": 4 } },
+          { key: "C", text: "陳宥丞", scores: { "陳宥丞": 4, "洪大鈞": 4 } },
+          { key: "D", text: "捷運加公車", scores: { "張祐理": 4, "張松源": 4 } },
+          { key: "E", text: "其實我住宿舍", ending: { title: "孫子晴", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: false } }
         ]
       },
-
-      // === 第 16 題 ===
+      // Q16
       {
         title: "一個一個一個",
         options: [
-          { text: "A 兩個兩個兩個", add: allExcept([], 4) },
-          { text: "B 哼哼哼", add: allExcept([], 4) },
-          { text: "C 啊啊啊啊啊", add: allExcept([], 4) },
-          { text: "D 叭叭叭叭", add: { "陳宥丞": 4 } }
+          { key: "A", text: "兩個兩個兩個", scores: allExcept([], 4) },
+          { key: "B", text: "哼哼哼", scores: allExcept([], 4) },
+          { key: "C", text: "啊啊啊啊啊", scores: allExcept([], 4) },
+          { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
         ]
       },
-
-      // === 第 17 題 ===
+      // Q17
       {
         title: "最擅長的科目？",
         options: [
-          { text: "A 專業科目", add: allExcept([], 4) },
-          { text: "B 國英數（有一科不好就不算）", add: allExcept(["張松源", "郭振嘉", "楊語姍"], 4) },
-          { text: "C 根本沒那種東西", add: allExcept([], 4) },
-          { text: "D 叭叭叭叭", add: { "陳宥丞": 4 } }
+          { key: "A", text: "專業科目", scores: allExcept([], 4) },
+          { key: "B", text: "國英數（有一科不好就不算）", scores: allExcept(["張松源", "郭振嘉", "楊語姍"], 4) },
+          { key: "C", text: "根本沒那種東西", scores: allExcept([], 4) },
+          { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
         ]
       },
-
-      // === 第 18 題 ===
+      // Q18
       {
         title: "當你走樓梯遇到一群女生組成的馬其諾防線，你會？",
         options: [
-          { text: "A 跟他們說借過", add: allExcept([], 4) },
-          { text: "B 鑽過去", add: allExcept([], 4) },
-          { text: "C 撞大運", add: allExcept([], 4) },
-          { text: "D 先虎蹲擊倒噴氣跳拉秒了", add: allExcept([], 4) }
+          { key: "A", text: "跟他們說借過", scores: allExcept([], 4) },
+          { key: "B", text: "鑽過去", scores: allExcept([], 4) },
+          { key: "C", text: "撞大運", scores: allExcept([], 4) },
+          { key: "D", text: "先虎蹲擊倒噴氣跳拉秒了", scores: allExcept([], 4) }
         ]
       },
-
-      // === 第 19 題 ===
+      // Q19
       {
         title: "你通常怎麼叫別人",
         options: [
-          { text: "A 欸那個那個那個那個叫什麼", img: "123456.jpg", add: { "張松源": 4 } },
-          { text: "B 啊啊啊啊啊", add: { "郭振嘉": 4 } },
-          { text: "C 欸XXX", add: allExcept(["張松源"], 4) },
-          { text: "D 叭叭叭叭", add: { "陳宥丞": 4 } }
+          { key: "A", text: "欸那個那個那個那個叫什麼", img: "123456.jpg", scores: { "張松源": 4 } },
+          { key: "B", text: "啊啊啊啊啊", scores: { "郭振嘉": 4 } },
+          { key: "C", text: "欸XXX", scores: allExcept(["張松源"], 4) },
+          { key: "D", text: "叭叭叭叭", scores: { "陳宥丞": 4 } }
         ]
       },
-
-      // === 第 20 題 ===
+      // Q20
       {
         title: "當一群朋友約去KTV，你會？",
         options: [
-          { text: "A 好啊好啊", add: allExcept(["洪大鈞"], 4) },
-          { text: "B 我沒空欸", add: { "林宏霖": 4 } },
-          { text: "C 好啊好啊，但突然說不能去", add: { "洪大鈞": 20 } }
+          { key: "A", text: "好啊好啊", scores: allExcept(["洪大鈞"], 4) },
+          { key: "B", text: "我沒空欸", scores: { "林宏霖": 4 } },
+          { key: "C", text: "好啊好啊，但突然說不能去", scores: { "洪大鈞": 20 } }
         ]
       },
-
-      // === 第 21 題 ===
+      // Q21
       {
         title: "林富傑帥嗎",
         options: [
-          { text: "A 超帥", add: {} },
-          { text: "B 不帥", special: "q21_move" }
+          { key: "A", text: "超帥", scores: {} },
+          { key: "B", text: "不帥", special: "q21_move" }
         ]
       },
-
-      // === 第 22 題 ===
+      // Q22
       {
         title: "喜歡什麼運動？",
         options: [
-          { text: "A 羽毛球", add: { "洪大鈞": 4, "陳宥丞": 4 } },
-          { text: "B 籃球", add: { "林宏霖": 4, "陳宥丞": 4 } },
-          { text: "C 足球", add: { "張祐理": 4 } },
-          { text: "D 排球", add: { "張松源": 4, "林富傑": 4, "楊語姍": 4 } },
-          { text: "E 都不擅長", add: { "郭振嘉": 4 } },
-          { text: "F 我都會", ending: { title: "豪中之豪", desc: "太強了吧豪中之豪！", canReturn: true } },
-          { text: "G 網球", ending: { title: "林柏郡", desc: "你觸發了隱藏角色：林柏郡！", canReturn: false } }
+          { key: "A", text: "羽毛球", scores: { "洪大鈞": 4, "陳宥丞": 4 } },
+          { key: "B", text: "籃球", scores: { "林宏霖": 4, "陳宥丞": 4 } },
+          { key: "C", text: "足球", scores: { "張祐理": 4 } },
+          { key: "D", text: "排球", scores: { "張松源": 4, "林富傑": 4, "楊語姍": 4 } },
+          { key: "E", text: "都不擅長", scores: { "郭振嘉": 4 } },
+          { key: "F", text: "我都會", ending: { title: "豪中之豪", msg: "太強了吧豪中之豪！", pct: "", canReturn: true } },
+          { key: "G", text: "網球", ending: { title: "林柏郡", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: false } }
         ]
       },
-
-      // === 第 23 題 ===
+      // Q23
       {
         title: "最想收到的禮物",
         options: [
-          { text: "A 實用型，可以用很久的", add: {} },
-          { text: "B 娃娃", add: {} },
-          { text: "C 斐濟杯", ending: { title: "斐濟杯是大鈞哦", desc: "你確定要收到這個嗎？", canReturn: true } },
-          { text: "D 石頭", ending: { title: "石名傑", desc: "你觸發了隱藏角色：石名傑！", canReturn: true } }
+          { key: "A", text: "實用型，可以用很久的", scores: {} },
+          { key: "B", text: "娃娃", scores: {} },
+          { key: "C", text: "斐濟杯", ending: { title: "斐濟杯是大鈞哦", msg: "你確定要收到這個嗎？", pct: "", canReturn: true } },
+          { key: "D", text: "石頭", ending: { title: "石名傑", msg: "你觸發了隱藏角色！", pct: "", canReturn: true } }
         ]
       },
-
-      // === 第 24 題 ===
+      // Q24
       {
         title: "才藝表演時，你唱？",
         options: [
-          { text: "A 告白氣球", add: { "洪大鈞": 4 } },
-          { text: "B 愛人錯過", add: { "陳宥丞": 4 } },
-          { text: "C 想見你想見你想見你", add: { "張松源": 4 } },
-          { text: "D 來財", add: { "林富傑": 4 } },
-          { text: "E 依舊只打高端局的紅色高跟鞋", special: "q24_video" },
-          { text: "F 以上都沒有", add: { "楊語姍": 4, "張祐理": 4, "林宏霖": 4 } }
+          { key: "A", text: "告白氣球", scores: { "洪大鈞": 4 } },
+          { key: "B", text: "愛人錯過", scores: { "陳宥丞": 4 } },
+          { key: "C", text: "想見你想見你想見你", scores: { "張松源": 4 } },
+          { key: "D", text: "來財", scores: { "林富傑": 4 } },
+          { key: "E", text: "依舊只打高端局的紅色高跟鞋", special: "q24_video" },
+          { key: "F", text: "以上都沒有", scores: { "楊語姍": 4, "張祐理": 4, "林宏霖": 4 } }
         ]
       },
-
-      // === 第 25 題 ===
+      // Q25
       {
         title: "…開心嗎？",
         options: [
-          { text: "A 開心", special: "q25_happy" },
-          { text: "B 不開心", ending: { title: "媽的回去重選", desc: "不開心也不行，回去給我選開心！", canReturn: true } }
+          { key: "A", text: "開心", special: "q25_happy" },
+          { key: "B", text: "不開心", ending: { title: "媽的回去重選", msg: "不開心也不行，回去給我選開心！", pct: "", canReturn: true } }
         ]
       }
     ];
 
-    function initScores() {
-      scores = {};
-      CORE_CHARACTERS.forEach(c => scores[c] = 0);
-    }
+    const q25Messages = [
+      "開心就好，畢竟這是我們畢業前，我們可以像現在這樣聚在一起的機會了",
+      "雖然以後還有機會約出來，但到時候，我們各奔東西，大家都會去到不同地方",
+      "有你們這群朋友，我挺開心的",
+      "以後一定要再團聚好多次"
+    ];
+
+    let currentIndex = 0;
+    let lastQuestionIndex = 0;
+    let userAnswers = [];
+
+    // 特殊互動狀態
+    let q21DriftCount = 0;
+    let q21DriftTimer = null;
+    let q21BtnEl = null;
+    let q24EClickedOnce = false;
+    let modalStep = 0;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
 
     function startQuiz() {
-      initScores();
-      currentIndex = 0;
-      q24EClickedOnce = false;
-      document.getElementById("start-screen").classList.add("hidden");
-      document.getElementById("ending-screen").classList.add("hidden");
-      document.getElementById("final-screen").classList.add("hidden");
-      document.getElementById("quiz-screen").classList.remove("hidden");
-      renderQuestion();
-    }
-
-    function restartQuiz() {
       clearQ21Drift();
-      startQuiz();
+      currentIndex = 0;
+      userAnswers = [];
+      q24EClickedOnce = false;
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
     }
 
     function clearQ21Drift() {
@@ -493,40 +667,47 @@
     function renderQuestion() {
       clearQ21Drift();
       const q = questions[currentIndex];
-      const num = currentIndex + 1;
       const total = questions.length;
-      const pct = Math.round((num / total) * 100);
+      const pct = Math.round((currentIndex / total) * 100);
 
-      document.getElementById("q-number").textContent = `第 ${num} / ${total} 題`;
-      document.getElementById("q-percent").textContent = `${pct}%`;
-      document.getElementById("progress-fill").style.width = `${pct}%`;
-      document.getElementById("q-title").textContent = q.title;
+      document.getElementById("qCounter").textContent = `第 ${currentIndex + 1} / ${total} 題`;
+      document.getElementById("qPercent").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("questionText").textContent = q.title;
 
-      const container = document.getElementById("options-container");
+      const container = document.getElementById("optionsContainer");
       container.innerHTML = "";
 
-      q.options.forEach((opt) => {
+      q.options.forEach((opt, idx) => {
         const btn = document.createElement("button");
-        btn.className = "btn";
+        btn.className = "option-btn";
 
-        const span = document.createElement("span");
-        span.textContent = opt.text;
-        btn.appendChild(span);
+        const label = document.createElement("span");
+        label.className = "option-label";
+        label.textContent = opt.key;
+        btn.appendChild(label);
 
+        const content = document.createElement("span");
+        content.textContent = opt.text;
         if (opt.img) {
           const img = document.createElement("img");
           img.src = opt.img;
           img.alt = "meme";
           img.className = "inline-img";
-          btn.appendChild(img);
+          content.appendChild(img);
         }
+        btn.appendChild(content);
 
-        btn.onclick = () => handleOptionClick(opt, btn);
+        btn.onclick = () => selectOption(idx, opt, btn);
         container.appendChild(btn);
       });
+
+      const prevBtn = document.getElementById("prevBtn");
+      if (currentIndex > 0) prevBtn.classList.remove("hidden");
+      else prevBtn.classList.add("hidden");
     }
 
-    function handleOptionClick(opt, btn) {
+    function selectOption(optIdx, opt, btn) {
       // 隱藏結局
       if (opt.ending) {
         lastQuestionIndex = currentIndex;
@@ -539,45 +720,41 @@
         if (q21DriftCount === 0) {
           q21DriftCount = 1;
           q21BtnEl = btn;
-          // 移到 body 下方方便全螢幕自由移動
           document.body.appendChild(btn);
           btn.classList.add("moving-btn");
           btn.style.position = "fixed";
-          // 第一次：瞬移
           moveBtnRandom(btn, false);
-          // 接著：緩慢飄移
           q21DriftTimer = setInterval(() => {
             moveBtnRandom(btn, true);
           }, 900);
         } else {
-          // 飄移後成功點到：開啟新分頁跳轉，停留在目前選擇畫面
           window.open("https://youtu.be/vKB2Lg-IM3I?si=5gJ5e2s_KlLVrquJ", "_blank");
         }
         return;
       }
 
-      // 第 24 題「紅色高跟鞋」：第一次看影片，第二次加分並下一題
+      // 第 24 題「紅色高跟鞋」：第一次開新分頁看影片，第二次計入郭振嘉並下一題
       if (opt.special === "q24_video") {
         if (!q24EClickedOnce) {
           q24EClickedOnce = true;
           window.open("https://youtu.be/ATblV50Odx8?si=4kia2wzaobJ0iylx", "_blank");
           return;
         } else {
-          addScores({ "郭振嘉": 4 });
+          userAnswers[currentIndex] = { "郭振嘉": 4 };
           goNext();
           return;
         }
       }
 
-      // 第 25 題「開心」：依序顯示彈出式對話框
+      // 第 25 題「開心」：依序顯示 4 個彈出式對話框
       if (opt.special === "q25_happy") {
         modalStep = 0;
         showModal();
         return;
       }
 
-      // 一般選項加分
-      if (opt.add) addScores(opt.add);
+      // 一般計分
+      userAnswers[currentIndex] = opt.scores || {};
       goNext();
     }
 
@@ -591,50 +768,49 @@
       btn.style.top = `${y}px`;
     }
 
-    function addScores(addObj) {
-      for (const [name, val] of Object.entries(addObj)) {
-        if (scores[name] !== undefined) {
-          scores[name] += val;
-        }
-      }
-    }
-
     function goNext() {
       clearQ21Drift();
       if (currentIndex < questions.length - 1) {
         currentIndex++;
         renderQuestion();
       } else {
-        showFinalResult();
+        showResult();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
       }
     }
 
     function showEnding(ending) {
       clearQ21Drift();
-      document.getElementById("quiz-screen").classList.add("hidden");
-      document.getElementById("ending-screen").classList.remove("hidden");
-      document.getElementById("ending-title").textContent = ending.title;
-      document.getElementById("ending-desc").textContent = ending.desc || "";
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
 
-      const backBtn = document.getElementById("ending-back-btn");
-      if (ending.canReturn) {
-        backBtn.classList.remove("hidden");
-      } else {
-        backBtn.classList.add("hidden");
-      }
+      document.getElementById("resultBadge").textContent = "隱藏結局觸發";
+      document.getElementById("winnerSub").textContent = ending.msg || "恭喜觸發隱藏結局！";
+      document.getElementById("winnerName").textContent = ending.title;
+      document.getElementById("winnerPct").textContent = ending.pct || "";
+
+      const returnBtn = document.getElementById("returnBtn");
+      if (ending.canReturn) returnBtn.classList.remove("hidden");
+      else returnBtn.classList.add("hidden");
     }
 
     function returnToQuestion() {
       currentIndex = lastQuestionIndex;
-      document.getElementById("ending-screen").classList.add("hidden");
-      document.getElementById("quiz-screen").classList.remove("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
       renderQuestion();
     }
 
     function showModal() {
-      const overlay = document.getElementById("modal-overlay");
-      const text = document.getElementById("modal-text");
-      const btn = document.getElementById("modal-btn");
+      const overlay = document.getElementById("modalOverlay");
+      const text = document.getElementById("modalText");
+      const btn = document.getElementById("modalBtn");
 
       text.textContent = q25Messages[modalStep];
       btn.textContent = modalStep === q25Messages.length - 1 ? "按下此按鈕看看你是誰" : "繼續";
@@ -646,24 +822,35 @@
       if (modalStep < q25Messages.length) {
         showModal();
       } else {
-        document.getElementById("modal-overlay").classList.add("hidden");
-        showFinalResult();
+        document.getElementById("modalOverlay").classList.add("hidden");
+        showResult();
       }
     }
 
-    function showFinalResult() {
+    function showResult() {
       clearQ21Drift();
-      document.getElementById("quiz-screen").classList.add("hidden");
-      document.getElementById("final-screen").classList.remove("hidden");
+      const scoreMap = {};
+      CORE_CHARACTERS.forEach(c => scoreMap[c] = 0);
 
-      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-      const winner = sorted[0];
+      userAnswers.forEach((ansScores) => {
+        if (!ansScores) return;
+        for (const [person, val] of Object.entries(ansScores)) {
+          scoreMap[person] = (scoreMap[person] || 0) + val;
+        }
+      });
 
-      document.getElementById("final-name").textContent = winner[0];
+      const sorted = Object.entries(scoreMap).sort((a, b) => b[1] - a[1]);
+      const topScore = sorted.length ? sorted[0][1] : 0;
+      const winners = sorted.filter(item => item[1] === topScore).map(item => item[0]);
 
-      const list = document.getElementById("score-breakdown");
-      list.innerHTML = "<strong>各角色總分明細：</strong>" +
-        sorted.map(([name, val]) => `<div class="score-item"><span>${name}</span><span>${val}%</span></div>`).join("");
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      document.getElementById("resultBadge").textContent = "測驗結果";
+      document.getElementById("winnerSub").textContent = "經過精密的後台計算，你其實是…";
+      document.getElementById("winnerName").textContent = winners.join(" & ");
+      document.getElementById("winnerPct").textContent = `最高相似度：${topScore}%`;
+      document.getElementById("returnBtn").classList.add("hidden");
     }
   </script>
 </body>
