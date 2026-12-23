@@ -26,6 +26,17 @@
       overflow-x: hidden;
     }
 
+    /* 彩花畫布 */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
     .card {
       width: 100%;
       max-width: 540px;
@@ -37,6 +48,8 @@
       padding: 26px 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       animation: fadeIn 0.3s ease;
+      position: relative;
+      z-index: 1;
     }
 
     @keyframes fadeIn {
@@ -249,6 +262,27 @@
       margin-bottom: 10px;
     }
 
+    /* 結果頁大臉頭像 */
+    .winner-avatars {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 14px 0 10px;
+    }
+
+    .winner-avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #facc15;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.45);
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
     .result-winner .name {
       font-size: 2.2rem;
       font-weight: bold;
@@ -296,7 +330,7 @@
     }
 
     @keyframes popIn {
-      from { transform: scale(0.9); opacity: 0; }
+      from { transform: scale(0.75); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
 
@@ -309,10 +343,14 @@
       h1 { font-size: 1.45rem; }
       .question-title { font-size: 1.12rem; }
       .option-btn { font-size: 0.95rem; padding: 13px 14px; }
+      .winner-avatar { width: 125px; height: 125px; }
     }
   </style>
 </head>
 <body>
+
+  <!-- 彩花特效畫布 -->
+  <canvas id="confettiCanvas"></canvas>
 
   <!-- 首頁 -->
   <div id="startScreen" class="card">
@@ -342,11 +380,12 @@
     <button id="prevBtn" class="btn-prev hidden" onclick="prevQuestion()">← 上一題</button>
   </div>
 
-  <!-- 結果頁（含隱藏結局與最終最高分） -->
+  <!-- 結果頁（含大臉照片、彩花特效與隱藏結局） -->
   <div id="resultScreen" class="card hidden">
     <div class="badge" id="resultBadge">測驗結果</div>
     <div class="result-winner">
       <div class="sub" id="winnerSub">經過精密的後台計算，你其實是…</div>
+      <div id="winnerAvatars" class="winner-avatars"></div>
       <div id="winnerName" class="name"></div>
       <div id="winnerPct" class="pct"></div>
     </div>
@@ -369,6 +408,18 @@
       "張祐理", "洪大鈞", "郭振嘉", "張松源",
       "陳宥丞", "楊語姍", "林富傑", "林宏霖"
     ];
+
+    // 角色對應的圖片檔名（請確保與 index.html 放在同一個 GitHub 資料夾）
+    const AVATAR_MAP = {
+      "林富傑": "富傑.jpg",
+      "張祐理": "祐理及宏霖.jpg",
+      "林宏霖": "祐理及宏霖.jpg",
+      "陳宥丞": "宥丞.jpg",
+      "張松源": "松源.jpg",
+      "郭振嘉": "振嘉.jpg",
+      "洪大鈞": "大鈞.jpg",
+      "楊語姍": "楊語姍.jpg"
+    };
 
     function allExcept(excluded = [], amount = 4) {
       const obj = {};
@@ -654,11 +705,16 @@
     let q24EClickedOnce = false;
     let modalStep = 0;
 
+    // 彩花動畫狀態
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
     const startScreen = document.getElementById("startScreen");
     const quizScreen = document.getElementById("quizScreen");
     const resultScreen = document.getElementById("resultScreen");
 
     function startQuiz() {
+      stopConfetti();
       clearQ21Drift();
       currentIndex = 0;
       userAnswers = [];
@@ -683,6 +739,7 @@
     }
 
     function renderQuestion() {
+      stopConfetti();
       clearQ21Drift();
       const q = questions[currentIndex];
       const total = questions.length;
@@ -751,7 +808,7 @@
         return;
       }
 
-      // 第 24 題「紅色高跟鞋」：第一次開新分頁看影片，第二次計入郭振嘉並下一題
+      // 第 24 題「紅色高跟鞋」：保留 Bilibili 連結
       if (opt.special === "q24_video") {
         if (!q24EClickedOnce) {
           q24EClickedOnce = true;
@@ -803,6 +860,22 @@
       }
     }
 
+    // 載入角色大臉照片（找不到時自動隱藏不破圖）
+    function renderAvatars(names) {
+      const container = document.getElementById("winnerAvatars");
+      container.innerHTML = "";
+      names.forEach(name => {
+        const img = document.createElement("img");
+        img.src = AVATAR_MAP[name] || `${name}.jpg`;
+        img.alt = name;
+        img.className = "winner-avatar";
+        img.onerror = function() {
+          this.style.display = "none";
+        };
+        container.appendChild(img);
+      });
+    }
+
     function showEnding(ending) {
       clearQ21Drift();
       currentEnding = ending;
@@ -813,6 +886,7 @@
       document.getElementById("winnerSub").textContent = ending.msg || "恭喜觸發隱藏結局！";
       document.getElementById("winnerName").textContent = ending.title;
       document.getElementById("winnerPct").textContent = ending.pct || "";
+      renderAvatars([ending.title]);
 
       const confirmBtn = document.getElementById("confirmBtn");
       if (ending.confirmScores) confirmBtn.classList.remove("hidden");
@@ -821,12 +895,15 @@
       const returnBtn = document.getElementById("returnBtn");
       if (ending.canReturn) returnBtn.classList.remove("hidden");
       else returnBtn.classList.add("hidden");
+
+      launchConfetti();
     }
 
     function confirmEnding() {
       if (currentEnding && currentEnding.confirmScores) {
         userAnswers[lastQuestionIndex] = currentEnding.confirmScores;
         currentEnding = null;
+        stopConfetti();
         resultScreen.classList.add("hidden");
         quizScreen.classList.remove("hidden");
         currentIndex = lastQuestionIndex;
@@ -836,6 +913,7 @@
 
     function returnToQuestion() {
       currentEnding = null;
+      stopConfetti();
       currentIndex = lastQuestionIndex;
       resultScreen.classList.add("hidden");
       quizScreen.classList.remove("hidden");
@@ -885,8 +963,73 @@
       document.getElementById("winnerSub").textContent = "經過精密的後台計算，你其實是…";
       document.getElementById("winnerName").textContent = winners.join(" & ");
       document.getElementById("winnerPct").textContent = `最高相似度：${topScore}%`;
+      renderAvatars(winners);
+
       document.getElementById("confirmBtn").classList.add("hidden");
       document.getElementById("returnBtn").classList.add("hidden");
+
+      launchConfetti();
+    }
+
+    // 彩花特效 (Confetti)
+    function launchConfetti() {
+      stopConfetti();
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#facc15", "#f43f5e", "#38bdf8", "#4ade80", "#c084fc", "#fb923c", "#ffffff"];
+      confettiParticles = [];
+
+      for (let i = 0; i < 140; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 5,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedY: Math.random() * 3.5 + 2.5,
+          speedX: Math.random() * 2 - 1,
+          rotation: Math.random() * 360,
+          rotSpeed: Math.random() * 6 - 3
+        });
+      }
+
+      let frameCount = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rotation += p.rotSpeed;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        frameCount++;
+        if (frameCount < 270) {
+          confettiAnimId = requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
   </script>
 </body>
