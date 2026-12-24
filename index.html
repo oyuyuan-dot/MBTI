@@ -52,6 +52,11 @@
       z-index: 1;
     }
 
+    /* 封面背景圖片 */
+    #startScreen {
+      background: linear-gradient(rgba(30, 27, 75, 0.58), rgba(30, 27, 75, 0.72)), url("振嘉2.jpg") center / cover no-repeat;
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -418,7 +423,10 @@
       "張松源": "松源.jpg",
       "郭振嘉": "振嘉.jpg",
       "洪大鈞": "大鈞.jpg",
-      "楊語姍": "楊語姍.jpg"
+      "楊語姍": "楊語姍.jpg",
+      "林柏郡": "柏郡.jpg",
+      "石名傑": "石頭.jpg",
+      "斐濟杯是大鈞哦": "大鈞2.jpg"
     };
 
     function allExcept(excluded = [], amount = 4) {
@@ -560,7 +568,7 @@
         title: "上課到一半突然超想睡覺，你會？（課是數學、英文這種）",
         options: [
           { key: "A", text: "速睡", scores: allExcept([], 4) },
-          { key: "B", text: "不睡", ending: { title: "屁啦幹", msg: "少來，回去重選！", pct: "", canReturn: true } }
+          { key: "B", text: "不睡", ending: { title: "屁啦幹", msg: "少來，回去重選！", pct: "", canReturn: true, noConfetti: true } }
         ]
       },
       // Q15
@@ -571,7 +579,7 @@
           { key: "B", text: "公車", scores: { "郭振嘉": 4, "林富傑": 4, "林宏霖": 4 } },
           { key: "C", text: "陳宥丞", scores: { "陳宥丞": 4, "洪大鈞": 4 } },
           { key: "D", text: "捷運加公車", scores: { "張祐理": 4, "張松源": 4 } },
-          { key: "E", text: "其實我住宿舍", ending: { title: "孫子晴", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: true } }
+          { key: "E", text: "其實我住宿舍", ending: { title: "孫子晴", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: true, noAvatar: true } }
         ]
       },
       // Q16
@@ -639,7 +647,7 @@
           { key: "B", text: "籃球", scores: { "林宏霖": 4, "陳宥丞": 4 } },
           { key: "C", text: "足球", scores: { "張祐理": 4 } },
           { key: "D", text: "排球", scores: { "張松源": 4, "林富傑": 4, "楊語姍": 4 } },
-          { key: "E", text: "都不擅長", scores: { "郭振嘉": 4 } },
+          { key: "E", text: "都不喜歡", scores: { "郭振嘉": 4 } },
           { key: "F", text: "我都會", ending: { title: "豪中之豪", msg: "太強了吧豪中之豪！", pct: "", canReturn: true } },
           { key: "G", text: "網球", ending: { title: "林柏郡", msg: "你觸發了隱藏角色！", pct: "確診率：100%", canReturn: true } }
         ]
@@ -658,6 +666,7 @@
               msg: "你確定要收到這個嗎？",
               pct: "",
               canReturn: true,
+              noConfetti: true,
               confirmScores: allExcept([], 4)
             }
           },
@@ -886,7 +895,12 @@
       document.getElementById("winnerSub").textContent = ending.msg || "恭喜觸發隱藏結局！";
       document.getElementById("winnerName").textContent = ending.title;
       document.getElementById("winnerPct").textContent = ending.pct || "";
-      renderAvatars([ending.title]);
+
+      if (ending.noAvatar) {
+        document.getElementById("winnerAvatars").innerHTML = "";
+      } else {
+        renderAvatars([ending.title]);
+      }
 
       const confirmBtn = document.getElementById("confirmBtn");
       if (ending.confirmScores) confirmBtn.classList.remove("hidden");
@@ -896,7 +910,11 @@
       if (ending.canReturn) returnBtn.classList.remove("hidden");
       else returnBtn.classList.add("hidden");
 
-      launchConfetti();
+      if (!ending.noConfetti) {
+        launchConfetti();
+      } else {
+        stopConfetti();
+      }
     }
 
     function confirmEnding() {
